@@ -32,8 +32,8 @@ public class OverlayService extends Service implements Bridge.Host {
     NotificationManager nm = getSystemService(NotificationManager.class);
     nm.createNotificationChannel(new NotificationChannel(ch, "Saath bubble", NotificationManager.IMPORTANCE_LOW));
     Notification n = new Notification.Builder(this, ch).setSmallIcon(android.R.drawable.ic_btn_speak_now)
-      .setContentTitle("Saath chal raha hai").setContentText("Band karne ke liye 'Band karein' dabaiye.")
-      .addAction(new Notification.Action.Builder(null, "Band karein", PendingIntent.getService(this, 9, new Intent(this, OverlayService.class).setAction("stop"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build()).build();
+      .setContentTitle("साथ चल रहा है").setContentText("बंद करने के लिए \"बंद कीजिए\" दबाइए।")
+      .addAction(new Notification.Action.Builder(null, "बंद कीजिए", PendingIntent.getService(this, 9, new Intent(this, OverlayService.class).setAction("stop"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build()).build();
     if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); else startForeground(1, n);
     if (bubble == null) show();
     return START_NOT_STICKY;
