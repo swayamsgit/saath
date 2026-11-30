@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="saath_access_desc">Saath reads text only inside the phone Clock app, only while you have turned on "Saath ko mere liye kaam karne dein" and asked for an alarm. It hides numbers, emails and card or OTP text, never reads other apps, and asks you before anything risky. The Ruko button stops it at once.</string>
+</resources>
