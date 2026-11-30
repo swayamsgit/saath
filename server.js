@@ -9,6 +9,13 @@ const PASS = (process.env.ACCESS_PASSCODE || "").trim(); // optional: Basic-auth
 const DATA = process.env.DATA_DIR || path.join(__dirname, "data");
 const PUB = path.join(__dirname, "public");
 const LIVE_MODEL = process.env.LIVE_MODEL || "models/gemini-3.8-live";
+const LANGSYS = {
+  or: "Understand Odia, Hindi, English and any mix of them; regional accents, slow speech and English app words are normal, and the user may switch languages mid-sentence. Reply ONLY in Odia (ଓଡ଼ିଆ), in Odia script, using everyday words. If they clearly ask to continue in Hindi or English, switch to that language and stay in it.",
+  hi: "Understand Hindi, Odia, English and any mix of them (Hinglish); regional accents, slow speech and English app words are normal, and the user may switch languages mid-sentence. Reply ONLY in Hindi (हिन्दी), using everyday words; common English app names like Swiggy are fine. If they clearly ask to continue in Odia or English, switch to that language and stay in it.",
+  en: "Understand English, Hindi, Odia and any mix of them; Indian accents, slow speech and pauses are normal. Reply ONLY in simple, slow, everyday English with short sentences. If they clearly ask to continue in Hindi or Odia, switch to that language and stay in it.",
+  hg: "Understand Hindi, English, Odia and any mix of them; Indian accents, slow speech and pauses are normal. Reply ONLY in Hinglish: everyday Hindi written in Roman script, mixed with common English words (like search, cart, order, app, button), in short simple sentences. If they clearly ask to continue in English, Hindi or Odia, switch to that language and stay in it.",
+};
+const LANGOK = ["hi", "or", "en", "hg"];
 const LP = JSON.parse(fs.readFileSync(path.join(__dirname, "live-prompt.json"), "utf8")), BASE = LP.base, AUTO = LP.auto;
 const AUTO_TOOLS = { functionDeclarations: [{ name: "set_alarm", description: "Open Clock new-alarm screen prefilled after the user approves a recap. The user must press Save.", parameters: { type: "OBJECT", properties: { hour: { type: "INTEGER", description: "1-12 as the user said it" }, minute: { type: "INTEGER", description: "0-59" }, ampm: { type: "STRING", description: "AM or PM exactly as the user said. Ask if unclear." }, label: { type: "STRING" } }, required: ["hour", "minute", "ampm"] } },{ name: "set_timer", description: "Open Clock timer screen with a length, after the user approves a recap. The user must press Start.", parameters: { type: "OBJECT", properties: { hours: { type: "INTEGER" }, minutes: { type: "INTEGER" }, seconds: { type: "INTEGER" }, label: { type: "STRING" } } } },{ name: "dial_number", description: "Open the phone dialer with the number filled in, after the user approves a recap. The user must press the call button. Only a number the user said aloud.", parameters: { type: "OBJECT", properties: { number: { type: "STRING", description: "digits, optional leading +" }, name: { type: "STRING", description: "who it is, as the user said, optional" } }, required: ["number"] } },{ name: "open_maps", description: "Open the maps app search for a place or address, after the user approves a recap.", parameters: { type: "OBJECT", properties: { query: { type: "STRING" } }, required: ["query"] } },{ name: "open_settings", description: "Open a Settings screen after the user approves a recap. The user changes the setting herself.", parameters: { type: "OBJECT", properties: { screen: { type: "STRING", description: "wifi, bluetooth, display or sound" } }, required: ["screen"] } },{ name: "open_camera", description: "Open the camera app after the user approves a recap. The user presses the shutter." },{ name: "save_contact", description: "Open the new-contact screen with a name and number filled in, after the user approves a recap. The user presses Save. Only a name and number the user said aloud.", parameters: { type: "OBJECT", properties: { name: { type: "STRING" }, number: { type: "STRING", description: "digits, optional leading +" } }, required: ["name", "number"] } }] };
 const VOICES = ["Sulafat", "Aoede", "Charon", "Kore", "Puck", "Leda"];
@@ -44,7 +51,7 @@ async function accounts(req, res, p, secure) {
   if (!limit("auth:" + ipOf(req), 10, 6e4)) return send(res, 429, { error: "rate_limited" });
   const b = await readJson(req);
   const U = String(b.username || "").toLowerCase(), P = String(b.password || "");
-  const lang = b.lang === "or" ? "or" : "hi", voice = VOICES.includes(b.voice) ? b.voice : "Sulafat";
+  const lang = LANGOK.includes(b.lang) ? b.lang : "hi", voice = VOICES.includes(b.voice) ? b.voice : "Sulafat";
   if (p === "/api/signup") {
     if (!/^[a-z0-9_]{3,24}$/.test(U)) return send(res, 400, { error: "username" });
     if (P.length < 8 || P.length > 128) return send(res, 400, { error: "password" });
@@ -86,8 +93,8 @@ async function liveToken(req, res) {
   const s = sessionUser(req); if (!s) return send(res, 401, { error: "login_required" });
   if (!limit("tok:" + s.u, 3, 6e4) || !limit("tok:all", 20, 6e4)) return send(res, 429, { error: "rate_limited" });
   const b = await readJson(req);
-  const lang = b.lang === "or" ? "or" : "hi", voice = VOICES.includes(b.voice) ? b.voice : "Sulafat";
-  const sys = (lang === "or" ? "Speak ONLY in Odia (ଓଡ଼ିଆ), in Odia script, using everyday words." : "Speak ONLY in Hindi (हिन्दी), using everyday words; common English app names like Swiggy are fine.") + BASE + (b.auto === true ? AUTO : "");
+  const lang = LANGOK.includes(b.lang) ? b.lang : "hi", voice = VOICES.includes(b.voice) ? b.voice : "Sulafat";
+  const sys = LANGSYS[lang] + BASE + (b.auto === true ? AUTO : "");
   const setup = { model: LIVE_MODEL, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
     systemInstruction: { parts: [{ text: sys }] }, inputAudioTranscription: {}, outputAudioTranscription: {} };
   if (b.auto === true) setup.tools = [AUTO_TOOLS];
