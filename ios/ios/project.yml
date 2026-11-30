@@ -1,0 +1,17 @@
+name: Saath
+options: {bundleIdPrefix: in.saath, deploymentTarget: {iOS: "16.0"}}
+targets:
+  Saath:
+    type: application
+    platform: iOS
+    sources:
+      - {path: Saath, excludes: ["web/**"]}
+      - {path: Saath/web, type: folder}
+    info:
+      path: Saath/Info.plist
+      properties:
+        CFBundleDisplayName: Saath
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: "Saath needs the microphone so you can speak to the guide."
+        NSSpeechRecognitionUsageDescription: "Saath uses Apple speech recognition to understand what you say."
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: in.saath.app, SWIFT_VERSION: "5.9", CODE_SIGN_STYLE: Automatic}}
