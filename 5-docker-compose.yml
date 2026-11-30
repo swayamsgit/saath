@@ -1,0 +1,14 @@
+services:
+  saath:
+    build: .
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      # GEMINI_API_KEY is needed for the Gemini Live guide. Without it the app opens but Live reports "not available".
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      LIVE_MODEL: "${LIVE_MODEL:-models/gemini-3.8-live}"
+    volumes:
+      - saath-data:/data   # accounts (username, password hash, language, voice)
+    restart: unless-stopped
+volumes:
+  saath-data:

@@ -1,0 +1,14 @@
+node_modules/
+.wrangler/
+dist/
+data/
+.env
+*.zip
+*.apk
+local.properties
+.gradle/
+build/
+android/app/build/
+android/app/src/main/assets/public/
+ios/Saath/web/
+.DS_Store
